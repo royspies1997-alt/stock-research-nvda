@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NVDA — NVIDIA Corporation | 10-Pillar Stock Research</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-green:  #00ff88;
+    --neon-lime:   #39ff14;
+    --neon-teal:   #00e5c8;
+    --neon-cyan:   #00f5ff;
+    --neon-gold:   #ffd700;
+    --neon-orange: #ff6b00;
+    --neon-red:    #ff2d2d;
+    --deep-bg:     #010d08;
+    --panel-bg:    rgba(0,255,136,0.03);
+    --border:      rgba(0,255,136,0.15);
+    --text-primary:#d0fff0;
+    --text-muted:  rgba(208,255,240,0.45);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--deep-bg);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.035) 1px, transparent 1px);
+    background-size:60px 60px;
+    pointer-events:none; z-index:0;
+  }
+  body::after {
+    content:'';
+    position:fixed;
+    top:-180px; left:50%; transform:translateX(-50%);
+    width:1000px; height:700px;
+    background:radial-gradient(ellipse, rgba(0,200,100,0.07) 0%, transparent 70%);
+    pointer-events:none; z-index:0;
+  }
+  .matrix-overlay {
+    position:fixed; inset:0;
+    background:repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,0.012) 2px, rgba(0,255,136,0.012) 4px);
+    pointer-events:none; z-index:9998;
+  }
+  .scanline { position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px); pointer-events:none; z-index:9999; }
+  .corner-tl { position:fixed; top:20px; left:20px; width:60px; height:60px; pointer-events:none; z-index:100; border-top:1px solid rgba(0,255,136,0.35); border-left:1px solid rgba(0,255,136,0.35); }
+  .corner-br { position:fixed; bottom:20px; right:20px; width:60px; height:60px; pointer-events:none; z-index:100; border-bottom:1px solid rgba(0,255,136,0.35); border-right:1px solid rgba(0,255,136,0.35); }
+  .wrapper {
+    position:relative; z-index:1;
+    max-width:1200px; margin:0 auto;
+    padding:40px 24px 80px;
+  }
+  /* HEADER */
+  .header { text-align:center; margin-bottom:48px; animation:fadeDown 0.8s ease both; }
+  .header-tag {
+    display:inline-block;
+    font-family:'Share Tech Mono',monospace;
+    font-size:11px; letter-spacing:4px;
+    color:var(--neon-green);
+    border:1px solid rgba(0,255,136,0.35);
+    padding:6px 16px; margin-bottom:20px;
+    text-transform:uppercase;
+    animation:pulse-green 2s ease-in-out infinite;
+  }
+  @keyframes pulse-green {
+    0%,100% { border-color:rgba(0,255,136,0.35); box-shadow:0 0 8px rgba(0,255,136,0.1); }
+    50%      { border-color:rgba(0,255,136,0.85); box-shadow:0 0 24px rgba(0,255,136,0.3); }
+  }
+  .ticker-block { display:flex; align-items:center; justify-content:center; gap:20px; margin-bottom:16px; flex-wrap:wrap; }
+  .ticker {
+    font-family:'Orbitron',monospace;
+    font-size:clamp(44px,9vw,88px); font-weight:900;
+    background:linear-gradient(135deg,#fff 0%,var(--neon-green) 45%,var(--neon-teal) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text; letter-spacing:6px; line-height:1;
+  }
+  .exchange-badge {
+    font-family:'Share Tech Mono',monospace; font-size:11px;
+    letter-spacing:2px; color:rgba(0,255,136,0.7);
+    border:1px solid rgba(0,255,136,0.3);
+    padding:4px 10px; align-self:flex-end; margin-bottom:8px;
+  }
+  .company-name {
+    font-family:'Orbitron',monospace;
+    font-size:clamp(12px,2vw,17px); font-weight:400;
+    color:rgba(208,255,240,0.6); letter-spacing:4px;
+    text-transform:uppercase; margin-bottom:28px;
+  }
+  .header-meta { display:flex; justify-content:center; gap:26px; flex-wrap:wrap; margin-bottom:28px; }
+  .meta-item { text-align:center; }
+  .meta-val { font-family:'Orbitron',monospace; font-size:18px; font-weight:700; color:var(--neon-green); text-shadow:0 0 14px rgba(0,255,136,0.5); display:block; }
+  .meta-val.gold  { color:var(--neon-gold);   text-shadow:0 0 14px rgba(255,215,0,0.5); }
+  .meta-val.teal  { color:var(--neon-teal);   text-shadow:0 0 14px rgba(0,229,200,0.5); }
+  .meta-val.lime  { color:var(--neon-lime);   text-shadow:0 0 14px rgba(57,255,20,0.5); }
+  .meta-val.cyan  { color:var(--neon-cyan);   text-shadow:0 0 14px rgba(0,245,255,0.5); }
+  .meta-label { font-size:10px; letter-spacing:2px; color:var(--text-muted); text-transform:uppercase; margin-top:2px; }
+  .report-date { font-family:'Share Tech Mono',monospace; font-size:11px; color:rgba(0,255,136,0.35); letter-spacing:2px; }
+  /* ALERTS */
+  .earnings-alert {
+    background:rgba(0,255,136,0.04);
+    border:1px solid rgba(0,255,136,0.4);
+    padding:14px 24px; margin-bottom:16px;
+    display:flex; align-items:center; gap:14px;
+    animation:fadeUp 0.6s 0.1s ease both;
+  }
+  .alert-icon { font-size:20px; flex-shrink:0; }
+  .alert-text { font-family:'Share Tech Mono',monospace; font-size:12px; color:rgba(0,255,136,0.9); letter-spacing:1px; line-height:1.5; }
+  .china-alert {
+    background:rgba(255,107,0,0.05);
+    border:1px solid rgba(255,107,0,0.5);
+    padding:14px 24px; margin-bottom:24px;
+    display:flex; align-items:center; gap:14px;
+    animation:fadeUp 0.6s 0.05s ease both;
+  }
+  .china-text { font-family:'Share Tech Mono',monospace; font-size:12px; color:rgba(255,130,50,0.92); letter-spacing:1px; line-height:1.5; }
+  /* INTRO */
+  .intro-card {
+    background:var(--panel-bg); border:1px solid var(--border);
+    padding:28px 32px; margin-bottom:44px;
+    position:relative; overflow:hidden;
+    animation:fadeUp 0.8s 0.2s ease both;
+  }
+  .intro-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:linear-gradient(to bottom,var(--neon-green),var(--neon-teal)); }
+  .intro-card::after { content:'EXECUTIVE SUMMARY'; position:absolute; top:12px; right:20px; font-family:'Share Tech Mono',monospace; font-size:10px; color:rgba(0,255,136,0.28); letter-spacing:3px; }
+  .intro-card p { font-size:16px; line-height:1.75; color:rgba(208,255,240,0.85); }
+  /* SECTION TITLES */
+  .section-title {
+    font-family:'Orbitron',monospace; font-size:13px;
+    letter-spacing:5px; text-transform:uppercase; color:var(--neon-green);
+    margin-bottom:28px; display:flex; align-items:center; gap:12px;
+  }
+  .section-title::after { content:''; flex:1; height:1px; background:linear-gradient(to right,rgba(0,255,136,0.4),transparent); }
+  /* PILLARS */
+  .pillars-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:20px; margin-bottom:60px; }
+  .pillar-card {
+    background:var(--panel-bg); border:1px solid var(--border);
+    padding:24px 28px; position:relative; overflow:hidden;
+    transition:all 0.3s ease; animation:fadeUp 0.6s ease both;
+  }
+  .pillar-card:nth-child(1)  { animation-delay:0.10s; }
+  .pillar-card:nth-child(2)  { animation-delay:0.15s; }
+  .pillar-card:nth-child(3)  { animation-delay:0.20s; }
+  .pillar-card:nth-child(4)  { animation-delay:0.25s; }
+  .pillar-card:nth-child(5)  { animation-delay:0.30s; }
+  .pillar-card:nth-child(6)  { animation-delay:0.35s; }
+  .pillar-card:nth-child(7)  { animation-delay:0.40s; }
+  .pillar-card:nth-child(8)  { animation-delay:0.45s; }
+  .pillar-card:nth-child(9)  { animation-delay:0.50s; }
+  .pillar-card:nth-child(10) { animation-delay:0.55s; }
+  .pillar-card:hover {
+    border-color:rgba(0,255,136,0.45);
+    background:rgba(0,255,136,0.06);
+    transform:translateY(-2px);
+    box-shadow:0 8px 40px rgba(0,255,136,0.07),0 0 0 1px rgba(0,255,136,0.1);
+  }
+  .pillar-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+  .p1::before  { background:linear-gradient(90deg,#00ff88,#00e5c8); }
+  .p2::before  { background:linear-gradient(90deg,#39ff14,#00c853); }
+  .p3::before  { background:linear-gradient(90deg,#ffd700,#00ff88); }
+  .p4::before  { background:linear-gradient(90deg,#00e5c8,#00f5ff); }
+  .p5::before  { background:linear-gradient(90deg,#00ff88,#0080ff); }
+  .p6::before  { background:linear-gradient(90deg,#00ff88,#39ff14); }
+  .p7::before  { background:linear-gradient(90deg,#ff6b00,#ff2d2d); }
+  .p8::before  { background:linear-gradient(90deg,#ff6b00,#ffd700); }
+  .p9::before  { background:linear-gradient(90deg,#ff2d2d,#ffd700); }
+  .p10::before { background:linear-gradient(90deg,#00ff88,#ffd700); }
+  .pillar-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .pillar-left { flex:1; }
+  .pillar-num { font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:3px; color:var(--text-muted); margin-bottom:6px; }
+  .pillar-icon { font-size:24px; margin-bottom:8px; display:block; line-height:1; }
+  .pillar-name { font-family:'Orbitron',monospace; font-size:12px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:1px; line-height:1.3; }
+  .pillar-score-badge { font-family:'Orbitron',monospace; font-size:22px; font-weight:900; text-align:right; flex-shrink:0; margin-left:12px; margin-top:20px; }
+  .score-denom { font-size:12px; color:var(--text-muted); font-weight:400; }
+  .score-10,.score-9 { color:#39ff14; text-shadow:0 0 14px rgba(57,255,20,0.6); }
+  .score-8            { color:#00ff88; text-shadow:0 0 14px rgba(0,255,136,0.6); }
+  .score-7            { color:#ffd700; text-shadow:0 0 14px rgba(255,215,0,0.6); }
+  .score-6            { color:#ffb800; }
+  .score-5            { color:#ff6b00; }
+  .score-4            { color:#ff2d2d; }
+  .pillar-divider { height:1px; background:rgba(0,255,136,0.07); margin:12px 0; }
+  .pillar-analysis { font-size:13.5px; color:rgba(208,255,240,0.72); line-height:1.65; margin-bottom:14px; }
+  .pillar-kpis { display:flex; flex-wrap:wrap; gap:8px; }
+  .kpi { font-family:'Share Tech Mono',monospace; font-size:10px; padding:3px 10px; background:rgba(0,255,136,0.05); border:1px solid rgba(0,255,136,0.18); color:rgba(0,255,136,0.85); letter-spacing:0.5px; }
+  .kpi.warn     { border-color:rgba(255,107,0,0.3);  background:rgba(255,107,0,0.05);  color:rgba(255,120,50,0.9); }
+  .kpi.positive { border-color:rgba(57,255,20,0.3);  background:rgba(57,255,20,0.05);  color:rgba(57,255,20,0.9); }
+  .kpi.teal     { border-color:rgba(0,229,200,0.3);  background:rgba(0,229,200,0.04);  color:rgba(0,229,200,0.9); }
+  .kpi.red      { border-color:rgba(255,45,45,0.3);  background:rgba(255,45,45,0.04);  color:rgba(255,80,80,0.9); }
+  /* SCORECARD */
+  .scorecard { background:var(--panel-bg); border:1px solid var(--border); padding:32px; margin-bottom:48px; animation:fadeUp 0.8s 0.6s ease both; }
+  .score-table { width:100%; border-collapse:collapse; }
+  .score-table th { font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:10px 16px; border-bottom:1px solid rgba(0,255,136,0.1); }
+  .score-table td { padding:11px 16px; font-size:14px; border-bottom:1px solid rgba(255,255,255,0.03); vertical-align:middle; }
+  .score-table tr:hover td { background:rgba(0,255,136,0.03); }
+  .score-num { font-family:'Orbitron',monospace; font-size:12px; color:var(--neon-green); white-space:nowrap; }
+  .score-actual { font-family:'Orbitron',monospace; font-size:13px; font-weight:700; white-space:nowrap; }
+  .score-bar-wrap { display:flex; align-items:center; gap:10px; }
+  .score-bar { flex:1; height:3px; background:rgba(255,255,255,0.05); overflow:hidden; }
+  .score-bar-fill { height:100%; background:linear-gradient(90deg,var(--neon-green),var(--neon-teal)); box-shadow:0 0 8px rgba(0,255,136,0.5); transition:width 1.4s ease; width:0%; }
+  .composite-row td { border-top:1px solid rgba(0,255,136,0.2); font-family:'Orbitron',monospace; font-size:14px; color:#fff; padding-top:20px; }
+  .composite-score { font-size:22px !important; color:var(--neon-gold) !important; text-shadow:0 0 20px rgba(255,215,0,0.5); }
+  /* TIERS */
+  .tiers { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-bottom:48px; animation:fadeUp 0.8s 0.7s ease both; }
+  .tier-card { padding:16px 20px; border:1px solid; position:relative; overflow:hidden; }
+  .tier-card::before { content:''; position:absolute; inset:0; opacity:0.05; }
+  .tier-1 { border-color:rgba(57,255,20,0.4); }  .tier-1::before { background:#39ff14; } .tier-1 .tier-score { color:#39ff14; text-shadow:0 0 12px rgba(57,255,20,0.6); }
+  .tier-2 { border-color:rgba(0,245,255,0.4); }  .tier-2::before { background:#00f5ff; } .tier-2 .tier-score { color:#00f5ff; text-shadow:0 0 12px rgba(0,245,255,0.6); }
+  .tier-3 { border-color:rgba(255,215,0,0.4); }  .tier-3::before { background:#ffd700; } .tier-3 .tier-score { color:#ffd700; text-shadow:0 0 12px rgba(255,215,0,0.6); }
+  .tier-4 { border-color:rgba(255,107,0,0.4); }  .tier-4::before { background:#ff6b00; } .tier-4 .tier-score { color:#ff6b00; text-shadow:0 0 12px rgba(255,107,0,0.6); }
+  .tier-5 { border-color:rgba(255,23,68,0.4); }   .tier-5::before { background:#ff1744; } .tier-5 .tier-score { color:#ff1744; text-shadow:0 0 12px rgba(255,23,68,0.6); }
+  .active-tier::after { content:'◄ NVDA COMPOSITE SCORE'; font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:1px; color:var(--neon-gold); display:block; margin-top:6px; }
+  .tier-score { font-family:'Orbitron',monospace; font-size:18px; font-weight:700; display:block; margin-bottom:4px; }
+  .tier-label { font-size:12px; font-weight:700; letter-spacing:1px; display:block; margin-bottom:6px; color:#fff; text-transform:uppercase; }
+  .tier-desc  { font-size:11px; color:var(--text-muted); line-height:1.4; }
+  /* THESIS */
+  .thesis-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:28px; }
+  @media (max-width:640px) { .thesis-grid { grid-template-columns:1fr; } }
+  .thesis-card { background:var(--panel-bg); border:1px solid var(--border); padding:24px; position:relative; }
+  .thesis-card.bull { border-color:rgba(0,255,136,0.25); }
+  .thesis-card.bull::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,#00ff88,#39ff14); }
+  .thesis-card.bear { border-color:rgba(255,107,0,0.25); }
+  .thesis-card.bear::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,#ff6b00,#ff2d2d); }
+  .thesis-title { font-family:'Orbitron',monospace; font-size:12px; font-weight:700; letter-spacing:2px; margin-bottom:16px; text-transform:uppercase; }
+  .thesis-title.bull-title { color:#00ff88; }
+  .thesis-title.bear-title { color:#ff6b00; }
+  .thesis-point { display:flex; gap:10px; margin-bottom:13px; font-size:14px; color:rgba(208,255,240,0.8); line-height:1.5; }
+  .thesis-point .dot { flex-shrink:0; margin-top:5px; width:6px; height:6px; border-radius:50%; }
+  .bull-dot { background:#00ff88; box-shadow:0 0 8px rgba(0,255,136,0.6); }
+  .bear-dot { background:#ff6b00; box-shadow:0 0 8px rgba(255,107,0,0.6); }
+  /* PRICE TARGETS */
+  .targets-row { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; }
+  @media (max-width:500px) { .targets-row { grid-template-columns:1fr; } }
+  .target-card { background:var(--panel-bg); border:1px solid; padding:20px; text-align:center; }
+  .target-bear { border-color:rgba(255,45,45,0.3); }
+  .target-base { border-color:rgba(0,255,136,0.3); }
+  .target-bull { border-color:rgba(57,255,20,0.3); }
+  .target-label { font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase; }
+  .target-sublabel { font-family:'Share Tech Mono',monospace; font-size:9px; color:rgba(255,255,255,0.18); margin-bottom:8px; display:block; }
+  .target-price { font-family:'Orbitron',monospace; font-size:26px; font-weight:900; }
+  .target-bear .target-price { color:#ff2d2d; text-shadow:0 0 12px rgba(255,45,45,0.5); }
+  .target-base .target-price { color:#00ff88; text-shadow:0 0 12px rgba(0,255,136,0.5); }
+  .target-bull .target-price { color:#39ff14; text-shadow:0 0 12px rgba(57,255,20,0.5); }
+  .target-updown { font-size:11px; color:var(--text-muted); font-family:'Share Tech Mono',monospace; margin-top:4px; letter-spacing:1px; }
+  /* RESEARCH STANCE */
+  .rec-section { background:var(--panel-bg); border:1px solid var(--border); padding:36px; margin-bottom:48px; animation:fadeUp 0.8s 0.8s ease both; }
+  .rec-warning { font-family:'Share Tech Mono',monospace; font-size:10px; color:rgba(255,107,0,0.7); letter-spacing:2px; text-align:center; margin-bottom:18px; padding:8px; border:1px solid rgba(255,107,0,0.2); }
+  .rec-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; margin-bottom:28px; }
+  .rec-badge { padding:16px 12px; text-align:center; border:1px solid; font-family:'Orbitron',monospace; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; transition:all 0.2s; opacity:0.28; }
+  .rec-badge.active-rec { opacity:1; transform:scale(1.07); }
+  .rec-badge.strong-pos { border-color:rgba(57,255,20,0.8);  color:#39ff14; background:rgba(57,255,20,0.10); }
+  .rec-badge.strong-pos.active-rec { background:rgba(57,255,20,0.15); box-shadow:0 0 30px rgba(57,255,20,0.25); }
+  .rec-badge.positive   { border-color:rgba(0,255,136,0.6);  color:#00ff88; background:rgba(0,255,136,0.06); }
+  .rec-badge.caut-pos   { border-color:rgba(0,245,255,0.5);  color:#00f5ff; background:rgba(0,245,255,0.05); }
+  .rec-badge.neutral    { border-color:rgba(255,215,0,0.5);  color:#ffd700; background:rgba(255,215,0,0.05); }
+  .rec-badge.cautious   { border-color:rgba(255,107,0,0.5);  color:#ff6b00; background:rgba(255,107,0,0.05); }
+  .rec-badge.negative   { border-color:rgba(255,45,45,0.5);  color:#ff2d2d; background:rgba(255,45,45,0.05); }
+  .rec-sublabel { display:block; font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--text-muted); margin-top:6px; letter-spacing:1px; font-weight:400; }
+  .verdict-text { font-size:15px; color:rgba(208,255,240,0.8); line-height:1.7; border-top:1px solid rgba(0,255,136,0.08); padding-top:20px; }
+  .horizon-badge { display:inline-block; font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:2px; color:var(--neon-gold); border:1px solid rgba(255,215,0,0.3); padding:5px 14px; margin-top:16px; }
+  /* DISCLAIMER */
+  .disclaimer { text-align:center; font-family:'Share Tech Mono',monospace; font-size:11px; color:rgba(255,255,255,0.18); letter-spacing:1px; line-height:1.8; padding:24px; border-top:1px solid rgba(255,255,255,0.05); animation:fadeUp 0.8s 1s ease both; }
+  /* ANIMATIONS */
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-30px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(20px);  } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+<div class="matrix-overlay"></div>
+<div class="corner-tl"></div>
+<div class="corner-br"></div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-tag">◈ 10-Pillar Stock Research Framework ◈</div>
+    <div class="ticker-block">
+      <span class="ticker">NVDA</span>
+      <span class="exchange-badge">NASDAQ</span>
+    </div>
+    <div class="company-name">NVIDIA Corporation</div>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-val">~$196</span>
+        <span class="meta-label">Price (Feb 25, 2026)</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-val gold">~$4.7T</span>
+        <span class="meta-label">Market Cap</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-val lime">$215.9B</span>
+        <span class="meta-label">FY2026 Revenue</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-val teal">75.2%</span>
+        <span class="meta-label">Q4 Gross Margin</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-val">$96.6B</span>
+        <span class="meta-label">FY2026 Free Cash Flow</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-val cyan">83 / 100</span>
+        <span class="meta-label">Composite Score</span>
+      </div>
+    </div>
+    <div class="report-date">◈ ANALYSIS DATE: FEBRUARY 26, 2026 · Q4 FY2026 REPORTED: FEBRUARY 25, 2026 · NEXT EARNINGS: ~MAY 2026 ◈</div>
+  </header>
+
+  <!-- ALERTS -->
+  <div class="earnings-alert">
+    <span class="alert-icon">✅</span>
+    <span class="alert-text">
+      Q4 FY2026 BEAT — Revenue $68.1B (+73% YoY, +20% QoQ), beat consensus of $66.2B. Non-GAAP EPS $1.62, beat $1.54 estimate by 5.2%. Data Center revenue: <strong>$62.3B (+75% YoY)</strong>. Full-year FY2026 revenue: <strong>$215.9B (+65% YoY)</strong>. Q1 FY2027 guidance: <strong>$78B ±2%</strong> — crushed Wall Street estimate of $72B. 38 analysts: avg target <strong>$256.50 (+31% upside)</strong>.
+    </span>
+  </div>
+
+  <div class="china-alert">
+    <span class="alert-icon">⚠️</span>
+    <span class="china-text">
+      CHINA RISK — Q1 FY2027 guidance <strong>explicitly excludes Data Center compute revenue from China</strong>. US export restrictions on H20 chips remain in place. CFO Colette Kress confirmed zero China DC revenue in Q1 outlook. This represents a non-trivial headwind that analysts are monitoring closely for any policy developments.
+    </span>
+  </div>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <div class="intro-card">
+    <p>NVIDIA Corporation is, without exaggeration, the most consequential semiconductor company in history — and the defining infrastructure bet of the artificial intelligence era. What began as a graphics chip company serving PC gamers in 1993 has, under the 32-year leadership of founder and CEO Jensen Huang, transformed into the backbone of every major AI training and inference workload on the planet. NVIDIA's CUDA software ecosystem — built quietly over two decades before AI became a household word — created a switching-cost moat so deep that even the most sophisticated technology companies on Earth (Google, Meta, Microsoft, Amazon) are spending tens of billions of dollars annually on NVIDIA hardware while simultaneously spending billions more trying to develop alternatives. The results speak for themselves: FY2026 revenue of $215.9 billion, up 65% year-over-year. Net income of $120 billion. Free cash flow of $96.6 billion. These are not the numbers of a company riding a temporary wave — they are the numbers of a platform that has become infrastructure. The question for investors in February 2026 is not whether NVIDIA's business is exceptional — it is whether the current valuation of approximately $4.7 trillion appropriately prices in both the magnitude of the opportunity and the very real risks that accompany it: China export restrictions, the steady march of custom ASICs from NVIDIA's own largest customers, and the profound question of whether the AI capital expenditure cycle will sustain, decelerate, or reverse.</p>
+  </div>
+
+  <!-- PILLARS -->
+  <div class="section-title">◈ The 10-Pillar Research Framework</div>
+  <div class="pillars-grid">
+
+    <!-- PILLAR 1 -->
+    <div class="pillar-card p1">
+      <div class="pillar-header">
+        <div class="pillar-left">
+          <div class="pillar-num">PILLAR 01</div>
+          <span class="pillar-icon">🏰</span>
+          <div class="pillar-name">Business Model &amp;<br>Competitive Moat</div>
+        </div>
+        <div class="pillar-score-badge score-10">10<span class="score-denom">/10</span></div>
+      </div>
+      <div class="pillar-divider"></div>
+      <p class="pillar-analysis">NVIDIA's business model is deceptively simple: design the world's most powerful chips for parallel computing, wrap them in proprietary software (CUDA), and sell both hardware and software to anyone who needs to process massive amounts of data simultaneously. What makes this model exceptional — and what elevates it to a perfect 10 — is the depth and durability of the moat that CUDA has created. Introduced in 2006, CUDA is a parallel computing platform and programming model that allows developers to use NVIDIA GPUs for general-purpose computation. Over nearly 20 years, CUDA has accumulated millions of lines of optimized code, entire developer ecosystems, academic curricula, and enterprise workflows. Every major AI framework — PyTorch, TensorFlow, JAX — runs natively and optimally on CUDA. Migrating away from CUDA is not merely technically difficult; it requires retraining entire engineering organizations, rewriting years of optimized code, and accepting performance regressions during the transition. This is as close to a structural monopoly as exists in enterprise technology. The Blackwell architecture, now ramping at scale, extends CUDA leadership further: its NVLink interconnect enables GPU clusters to behave as a single unified compute fabric — something no competitor can replicate at comparable scale. Jensen Huang described Grace Blackwell as delivering "an order-of-magnitude lower cost per token" versus prior generation for AI inference, a claim that — if it holds at scale — makes NVIDIA's position even more entrenched as inference workloads grow to dwarf training. The upcoming Vera Rubin platform, targeting a 10x further reduction in inference token cost, suggests this architectural lead compounds rather than erodes. At an estimated 80%+ market share in AI training GPUs and growing dominance in inference, NVIDIA's moat is arguably the widest in technology today.</p>
+      <div class="pillar-kpis">
+        <span class="kpi positive">~80%+ AI GPU Market Share (est.)</span>
+        <span class="kpi positive">CUDA: 20-Year Software Moat</span>
+        <span class="kpi positive">Blackwell: Order-of-Magnitude Inference Edge</span>
+        <span class="kpi positive">NVLink: Unmatched Cluster Fabric</span>
+        <span class="kpi teal">Vera Rubin: 10x Token Cost Reduction</span>
+      </div>
+    </div>
+
+    <!-- PILLAR 2 -->
+    <div class="pillar-card p2">
+      <div class="pillar-header">
+        <div class="pillar-left">
+          <div class="pillar-num">PILLAR 02</div>
+          <span class="pillar-icon">🏦</span>
+          <div class="pillar-name">Financial Health &amp;<br>Balance Sheet</div>
+        </div>
+        <div class="pillar-score-badge score-9">9<span class="score-denom">/10</span></div>
+      </div>
+      <div class="pillar-divider"></div>
+      <p class="pillar-analysis">NVIDIA's balance sheet and cash generation profile are among the strongest in global corporate history — not just in semiconductors, but across all industries. FY2026 free cash flow of $96.6 billion represents a free cash flow margin of approximately 44.7% on $215.9 billion in revenue. Operating cash flow reached $102.7 billion for the full year, with Q4 alone generating $36.2 billion — up 118% year-over-year. These are figures that very few companies in any sector have ever achieved. The asset-light design model is the key architectural insight: NVIDIA is a fabless semiconductor company, meaning it designs chips but outsources manufacturing to TSMC. Capital expenditure for the full year was approximately $6 billion — remarkably modest relative to revenue scale — resulting in extraordinary free cash flow conversion. Cash and equivalents are estimated at approximately $34 billion (est.), with debt of approximately $8.5 billion (est.) — resulting in a net cash position that provides enormous financial flexibility. The balance sheet carries the weight of $30+ billion in cloud service agreement commitments (up from $12.6 billion a year ago), which reflect prepaid compute capacity purchased from cloud providers — a somewhat unusual item worth monitoring but not a distress signal. Return on equity exceeds 107%, reflecting the extraordinary capital efficiency of the business model. The one score deduction: TSMC concentration risk. NVIDIA is almost entirely dependent on TSMC's leading-edge nodes (currently 4nm/3nm for Blackwell), meaning any geopolitical disruption, natural disaster, or capacity allocation decision by TSMC could materially impact NVIDIA's supply chain with very limited near-term alternatives.</p>
+      <div class="pillar-kpis">
+        <span class="kpi positive">FY2026 FCF: $96.6B (~44.7% Margin)</span>
+        <span class="kpi positive">Op. Cash Flow: $102.7B FY2026</span>
+        <span class="kpi positive">ROE: 107%+</span>
+        <span class="kpi positive">Net Cash Position (est.)</span>
+        <span class="kpi warn">TSMC Concentration: Single-Source Risk</span>
+        <span class="kpi warn">Cloud Commitments: $27B Balance</span>
+      </div>
+    </div>
+
+    <!-- PILLAR 3 -->
+    <div class="pillar-card p3">
+      <div class="pillar-header">
+        <div class="pillar-left">
+          <div class="pillar-num">PILLAR 03</div>
+          <span class="pillar-icon">📈</span>
+          <div class="pillar-name">Revenue Growth &amp;<br>Earnings Quality</div>
+        </div>
+        <div class="pillar-score-badge score-10">10<span class="score-denom">/10</span></div>
+      </div>
+      <div class="pillar-divider"></div>
+      <p class="pillar-analysis">NVIDIA's revenue growth trajectory is without precedent in the history of large-cap technology companies. FY2026 revenue of $215.9 billion represents a 65% increase over FY2025's $130.5 billion — itself up 122% over FY2024. This means NVIDIA's revenue has grown approximately 8x in just three fiscal years, from roughly $27 billion in FY2023 to $216 billion in FY2026. Q4 FY2026 alone generated $68.1 billion — more revenue in a single quarter than NVIDIA generated in all of FY2023. The Q1 FY2027 guidance of $78 billion would represent 77% year-over-year growth and implies NVIDIA is on a roughly $300 billion annualized run rate. Earnings quality is exceptional and getting stronger. Q4 non-GAAP gross margin of 75.2% is among the highest ever recorded by a company at this revenue scale — comparable only to software companies like Microsoft, not hardware companies. The full-year FY2026 non-GAAP gross margin of 71.3% was lower due to H20 inventory charges of $4.5 billion in Q1 FY2026 and Blackwell transition costs, but the Q4 exit rate suggests structural margins have returned to the mid-70s. GAAP net income of $120 billion for FY2026 was partially boosted by $5.49 billion in unrealized equity gains (Intel investment), but the underlying operating earnings power is genuine. The gap between GAAP EPS ($4.90) and non-GAAP EPS ($4.77) is relatively narrow — a positive indicator of earnings quality. Beginning Q1 FY2027, NVIDIA will include stock-based compensation in non-GAAP measures, making its adjusted figures more conservative and more trustworthy for investors seeking clean earnings comparisons.</p>
+      <div class="pillar-kpis">
+        <span class="kpi positive">FY2026 Revenue: $215.9B (+65% YoY)</span>
+        <span class="kpi positive">Q4 Revenue: $68.1B (+73% YoY)</span>
+        <span class="kpi positive">Q1 FY27 Guide: $78B (+77% YoY est.)</span>
+        <span class="kpi positive">Q4 Non-GAAP Gross Margin: 75.2%</span>
+        <span class="kpi positive">GAAP/Non-GAAP EPS Gap: Narrow</span>
+        <span class="kpi teal">SBC Now Included in Non-GAAP (Q1 FY27)</span>
+      </div>
+    </div>
+
+    <!-- PILLAR 4 -->
+    <div class="pillar-card p4">
+      <div class="pillar-header">
+        <div class="pillar-left">
+          <div class="pillar-num">PILLAR 04</div>
+          <span class="pillar-icon">⚖️</span>
+          <div class="pillar-name">Valuation<br>Context</div>
+        </div>
+        <div class="pillar-score-badge score-6">6<span class="score-denom">/10</span></div>
+      </div>
+      <div class="pillar-divider"></div>
+      <p class="pillar-analysis">Valuation is the most contested pillar in the NVIDIA investment case, and the honest answer is: it depends entirely on your assumptions about the durability of AI infrastructure spending. On absolute metrics, NVIDIA trades at levels that would have been considered extreme for any company in any era. At approximately $196 per share and ~$4.7 trillion market cap, the trailing P/E is approximately 40x on GAAP earnings of ~$4.90 per share (FY2026). On a forward basis, using consensus FY2027 EPS estimates of approximately $7.76 (pre-SBC reclassification), the forward P/E is approximately 25x — which begins to look reasonable for a company growing earnings at 60%+ annually. The P/S ratio of approximately 21x on FY2026 revenues is elevated but dramatically lower than the 30-40x P/S NVIDIA carried during the peak AI hype of late 2024. The PEG ratio of approximately 0.8 (per InvestingPro analysis) suggests the stock may actually be undervalued relative to its growth rate — a counterintuitive finding given the headline multiples. Free cash flow-based valuation is arguably the most honest lens: FY2026 FCF of $96.6 billion implies a Price/FCF of approximately 49x at current prices. That is not cheap, but for a business generating $100 billion in FCF at 44%+ margins and growing 65% annually, it is defensible. Morningstar's DCF-based fair value estimate of $567 per share (as of Nov 2025) reflects a very different long-term assumption set and illustrates how wide valuation dispersion is among serious analysts. The base case requires believing that AI infrastructure capex remains elevated through at least 2028 — a view supported by hyperscaler guidance but not without execution risk. Note: All figures are estimates and illustrative; actual valuations depend on assumptions that may prove incorrect.</p>
+      <div class="pillar-kpis">
+        <span class="kpi warn">Trailing P/E: ~40x (GAAP)</span>
+        <span class="kpi">Forward P/E: ~25x (FY2027 est.)</span>
+        <span class="kpi positive">PEG Ratio: ~0.8 (est.)</span>
+        <span class="kpi warn">P/S: ~21x</span>
+        <span class="kpi warn">Price/FCF: ~49x</span>
+        <span class="kpi teal">38 Analysts: $256.50 Target (+31%)</span>
+      </div>
+    </div>
+
+    <!-- PILLAR 5 -->
+    <div class="pillar-card p5">
+      <div class="pillar-header">
+        <div class="pillar-left">
+          <div class="pillar-num">PILLAR 05</div>
+          <span class="pillar-icon">👔</span>
+          <div class="pillar-name">Management &amp;<br>Capital Allocation</div>
+        </div>
+        <div class="pillar-score-badge score-10">10<span class="score-denom">/10</span></div>
+      </div>
+      <div class="pillar-divider"></div>
+      <p class="pillar-analysis">Jensen Huang is, by any serious measure, among the greatest technology CEOs in corporate history — and possibly the greatest active CEO in any industry today. Co-founding NVIDIA in 1993 and leading it for 32 consecutive years, Huang has navigated multiple technology transitions that would have destroyed lesser companies: from fixed-function graphics to programmable shaders, from gaming GPUs to GPGPU computing, from deep learning research to production AI infrastructure. Each transition required the company to cannibalize its existing business before competitors could, a pattern that mirrors the playbook of Andy Grove at Intel or Steve Jobs returning to Apple. The CUDA bet — a decade-long investment in software infrastructure before AI made it commercially essential — stands as one of the most prescient platform plays in technology history. Capital allocation is exceptional. NVIDIA returned $41.1 billion to shareholders in FY2026 through share repurchases and dividends, against $96.6 billion in FCF — approximately 42% payout. The remaining $58.5 billion buyback authorization is substantial. The $0.01 quarterly dividend is largely symbolic but maintains dividend status for institutional mandates. Management's decision to begin including stock-based compensation in non-GAAP metrics from Q1 FY2027 is a positive governance signal — they are voluntarily making their adjusted earnings figures more conservative and more comparable. Insider ownership, while diluted at this market cap scale, remains meaningful. CFO Colette Kress has provided consistently reliable guidance and thoughtful risk communication, including the transparent disclosure of zero China DC revenue in Q1 guidance.</p>
+      <div class="pillar-kpis">
+        <span class="kpi positive">Jensen Huang: 32-Year Founder-CEO</span>
+        <span class="kpi positive">$41.1B Returned to Shareholders FY2026</span>
+        <span class="kpi positive">$58.5B Buyback Authorization Remaining</span>
+        <span class="kpi positive">CUDA: Decade-Long Platform Bet Paying Off</span>
+        <span class="kpi teal">SBC in Non-GAAP: Positive Governance Signal</span>
+      </div>
+    </div>
+
+    <!-- PILLAR 6 -->
+    <div class="pillar-card p6">
+      <div class="pillar-header">
+        <div class="pillar-left">
+          <div class="pillar-num">PILLAR 06</div>
+          <span class="pillar-icon">🌍</span>
+          <div class="pillar-name">Industry Dynamics &amp;<br>Market Opportunity</div>
+        </div>
+        <div class="pillar-score-badge score-10">10<span class="score-denom">/10</span></div>
+      </div>
+      <div class="pillar-divider"></div>
+      <p class="pillar-analysis">The AI infrastructure market opportunity is, by any rational measure, the largest technology market opportunity ever created in history. Jensen Huang himself projects $3–4 trillion in annual AI infrastructure spending by 2030 — a number that dwarfs any prior technology cycle, including the internet buildout of the 1990s. The AI industrial revolution thesis — that every company on Earth will need to either build or access AI infrastructure in the same way that every company today needs electricity or internet connectivity — underpins this projection. Several structural forces support this framing. First, the agentic AI transition: the emergence of AI agents that autonomously perform complex tasks (coding, research, customer service, logistics) dramatically expands inference compute demand beyond what training workloads alone would imply. NVIDIA's Q4 earnings call highlighted enterprise adoption of agentic AI as "skyrocketing." Second, the inference compute requirement compounds with model capability: as models get more capable, inference workloads grow not linearly but exponentially, driven by longer context windows, chain-of-thought reasoning, and multi-agent orchestration. Third, sovereign AI: governments globally are investing in domestic AI infrastructure for national security and economic competitiveness reasons, creating a new demand vector independent of commercial hyperscaler spending. NVIDIA's addressable market expands further when automotive (NVIDIA DRIVE platform, $604M in Q4 revenue, growing 39% FY2026), robotics (Isaac platform), and professional visualization are included. The Gaming segment — historically NVIDIA's core business — generates approximately $3–4 billion per quarter but faces near-term headwinds from GDDR7 supply constraints. NVIDIA itself projects AI infrastructure spending at 3–4x the entire current NVIDIA market cap annually by 2030, a projection that — if even directionally correct — implies the current $4.7 trillion market cap is not the ceiling of value creation but potentially the floor.</p>
+      <div class="pillar-kpis">
+        <span class="kpi positive">AI Infrastructure TAM: $3–4T/yr by 2030 (Jensen Huang est.)</span>
+        <span class="kpi positive">Agentic AI: Inference Demand Multiplier</span>
+        <span class="kpi positive">Sovereign AI: New Demand Vector</span>
+        <span class="kpi teal">Automotive Revenue: $604M Q4, +39% FY2026</span>
+        <span class="kpi teal">Robotics: Isaac Platform Emerging</span>
+      </div>
+    </div>
+
+    <!-- PILLAR 7 -->
+    <div class="pillar-card p7">
+      <div class="pillar-header">
+        <div class="pillar-left">
+          <div class="pillar-num">PILLAR 07</div>
+          <span class="pillar-icon">⚠️</span>
+          <div class="pillar-name">Risk<br>Assessment</div>
+        </div>
+        <div class="pillar-score-badge score-6">6<span class="score-denom">/10</span></div>
+      </div>
+      <div class="pillar-divider"></div>
+      <p class="pillar-analysis">Risk level: <strong style="color:#ffb800;">MODERATE-ELEVATED</strong> — NVIDIA's risks are real and material, though none currently appear existential to the core business. The most pressing near-term risk is the China export restriction. Management explicitly guided Q1 FY2027 with zero Data Center compute revenue from China. China was historically a significant market for NVIDIA's H800 and H20 chips, and the complete absence of this revenue stream is a structural headwind of uncertain duration. Any escalation in trade restrictions — or, conversely, any policy reversal — creates significant earnings volatility. The medium-term risk that receives too little attention is the custom ASIC threat. Google's TPUs, Amazon's Trainium and Inferentia, Meta's MTIA, and Microsoft's Maia are all custom silicon programs explicitly designed to reduce dependence on NVIDIA for specific inference and training workloads. These chips will not displace NVIDIA for frontier model training — the CUDA ecosystem lock-in remains too strong there — but they could cannibalize a meaningful portion of inference-at-scale workloads where cost optimization matters more than peak performance. This risk is a 3–5 year story, not a 12-month story, but it deserves weight in long-horizon analysis. Customer concentration is extreme: an estimated 40–50% of NVIDIA's Data Center revenue comes from four hyperscalers (Microsoft, Google, Amazon, Meta). If any one of these customers meaningfully reduces capex — or accelerates in-house chip adoption — the revenue impact is immediate and material. Supply chain risk via TSMC concentration has been noted in Pillar 2. Finally, valuation is itself a risk factor: at $4.7 trillion, the stock requires continued exceptional execution with no significant execution stumbles. Any miss relative to elevated expectations — as seen in post-earnings price reactions averaging -0.53% despite record results — illustrates how demanding the bar has become.</p>
+      <div class="pillar-kpis">
+        <span class="kpi warn">China: Zero DC Revenue in Q1 FY27 Guide</span>
+        <span class="kpi warn">Custom ASICs: Google/Amazon/Meta/Microsoft</span>
+        <span class="kpi warn">Customer Concentration: Top 4 ~40–50% Revenue (est.)</span>
+        <span class="kpi warn">TSMC Dependency: Single-Source Manufacturing</span>
+        <span class="kpi warn">Valuation Risk: Demands Flawless Execution</span>
+        <span class="kpi positive">No Near-Term Existential Threat to CUDA</span>
+      </div>
+    </div>
+
+    <!-- PILLAR 8 -->
+    <div class="pillar-card p8">
+      <div class="pillar-header">
+        <div class="pillar-left">
+          <div class="pillar-num">PILLAR 08</div>
+          <span class="pillar-icon">💰</span>
+          <div class="pillar-name">Dividend &amp; Shareholder<br>Return Policy</div>
+        </div>
+        <div class="pillar-score-badge score-7">7<span class="score-denom">/10</span></div>
+      </div>
+      <div class="pillar-divider"></div>
+      <p class="pillar-analysis">NVIDIA returned $41.1 billion to shareholders in FY2026 — a figure that would rank as exceptional for virtually any company on Earth and represents approximately 42% of its record free cash flow of $96.6 billion. The mechanics: the vast majority of returns came via share buybacks, supplemented by a $0.01 quarterly dividend ($0.04 annualized) that yields approximately 0.02% at current prices — effectively symbolic in terms of income but maintained for institutional eligibility purposes. The $58.5 billion remaining under the current share repurchase authorization is substantial — representing roughly 1.2% of the market cap per year if deployed at this pace, meaningful at this scale. Share buybacks are being conducted at premium multiples, which raises the rational question of capital allocation efficiency: is buying back stock at 40x+ earnings the best use of $41 billion annually? The counterargument — which management appears to embrace — is that any cash not reinvested in the business should be returned to shareholders, and that the business itself is the highest-ROI investment available. At 107%+ return on equity, it is difficult to argue with the underlying logic. The forward shareholder return trajectory is compelling: if NVIDIA's FCF reaches $150–200 billion annually by FY2028 (broadly consistent with current trajectory), and if the payout ratio remains around 40%, buybacks of $60–80 billion per year would represent a significant ongoing support for the share price. The one structural concern: at $4.7 trillion market cap, even $40 billion in annual buybacks represents less than 1% of outstanding shares — a modest per-share impact compared to what smaller companies can achieve with similar payout discipline.</p>
+      <div class="pillar-kpis">
+        <span class="kpi positive">FY2026 Shareholder Returns: $41.1B</span>
+        <span class="kpi positive">$58.5B Buyback Authorization Remaining</span>
+        <span class="kpi">Dividend: $0.01/qtr (Symbolic Yield)</span>
+        <span class="kpi teal">FCF Payout: ~42%</span>
+        <span class="kpi warn">Buybacks at 40x+ Earnings: Efficiency Question</span>
+      </div>
+    </div>
+
+    <!-- PILLAR 9 -->
+    <div class="pillar-card p9">
+      <div class="pillar-header">
+        <div class="pillar-left">
+          <div class="pillar-num">PILLAR 09</div>
+          <span class="pillar-icon">📊</span>
+          <div class="pillar-name">Technical Analysis &amp;<br>Price Action</div>
+        </div>
+        <div class="pillar-score-badge score-7">7<span class="score-denom">/10</span></div>
+      </div>
+      <div class="pillar-divider"></div>
+      <p class="pillar-analysis">NVIDIA's price action entering the Q4 FY2026 earnings report was constructive but not overbought. At approximately $196 on February 25, 2026, the stock trades above its 200-day moving average of approximately $173.95 — a positive trend signal — and sits approximately 7.8% below its 52-week high of $212.19 reached in late October 2025. The 52-week low of $86.62, established during the DeepSeek-driven AI selloff in late January 2025, illustrates the extraordinary range the stock can traverse in a 12-month period. The long-term weekly chart shows a stock in a secular uptrend with a series of higher highs and higher lows — though with increasing consolidation periods that reflect the tension between extraordinary fundamentals and an already-elevated market cap. Key technical levels to monitor: support at the 200-day MA (~$174), with secondary support at the psychological $150 level and the 50-week MA (~$158 est.). Resistance at the 52-week high of $212, and beyond that at the all-time high zone near $220–225. The post-earnings reaction of approximately +1.5% in after-hours trading — on a quarter that beat estimates and guided 8% above consensus for the next quarter — is the most important technical signal: excellent execution is no longer surprising the market. Momentum indicators are broadly positive but not extreme: RSI on weekly charts sits around 58–62 (est.), suggesting room for upside without being technically overbought. Volume was elevated on the earnings date at 248 million shares — approximately 1.47x the 20-day average — indicating institutional activity rather than retail momentum. For a long-term investor, the current price zone around $190–200 appears to represent a reasonable technical entry band, with the post-earnings pullback from $212 offering a modest improvement in risk/reward.</p>
+      <div class="pillar-kpis">
+        <span class="kpi positive">Above 200-Day MA (~$174)</span>
+        <span class="kpi">52-Wk Range: $86.62 – $212.19</span>
+        <span class="kpi positive">RSI: ~58–62 (Not Overbought, est.)</span>
+        <span class="kpi">~7.8% Below 52-Wk High</span>
+        <span class="kpi warn">Post-Earnings Reaction: Muted Despite Beat</span>
+        <span class="kpi teal">Volume: 1.47x Average on Earnings Day</span>
+      </div>
+    </div>
+
+    <!-- PILLAR 10 -->
+    <div class="pillar-card p10">
+      <div class="pillar-header">
+        <div class="pillar-left">
+          <div class="pillar-num">PILLAR 10</div>
+          <span class="pillar-icon">🎯</span>
+          <div class="pillar-name">Research Synthesis &amp;<br>Considerations</div>
+        </div>
+        <div class="pillar-score-badge score-8">8<span class="score-denom">/10</span></div>
+      </div>
+      <div class="pillar-divider"></div>
+      <p class="pillar-analysis">The NVIDIA research picture in February 2026 is simultaneously the clearest and most complex in global equity markets. The clarity: NVIDIA is the definitional infrastructure company of the AI era, with a moat that has only deepened with each passing quarter, a management team executing at the highest level, and financial metrics that have no historical precedent at this scale. The complexity: the valuation embeds assumptions about the durability and growth of AI infrastructure spending that are ultimately unknowable with precision — and the market's increasingly muted response to record-breaking results ($68 billion in a single quarter drawing only +1.5% in after-hours trading) suggests the stock is increasingly pricing in perfection. The single most important question for anyone researching NVIDIA is not whether the business is exceptional — it manifestly is — but whether the current price of approximately $196 and $4.7 trillion market cap provides an appropriate margin of safety given the execution requirements embedded in that valuation. Three scenarios are useful for organizing this question. In the base scenario, AI infrastructure capex remains elevated through 2028, Blackwell and Rubin maintain NVIDIA's GPU leadership, and custom ASIC displacement is slow and partial. In this scenario, FY2028 FCF could approach $150–200 billion, and the stock's valuation would appear reasonable at current prices. In the bull scenario, the agentic AI transition accelerates faster than expected, inference demand explodes, and sovereign AI creates a third major demand vector — NVIDIA's revenue trajectory approaches Jensen Huang's $3–4 trillion TAM framing, and current prices would appear to have significantly undervalued the opportunity. In the bear scenario, hyperscaler capex moderates in 2026–2027 as ROI scrutiny increases, custom ASICs take meaningful inference share faster than expected, and China restrictions expand — current prices would embed significant downside. All scenarios are illustrative and not financial predictions.</p>
+      <div class="pillar-kpis">
+        <span class="kpi positive">Moat: Widest in Technology (CUDA + NVLink)</span>
+        <span class="kpi positive">Management: Best-in-Class Founder-Led</span>
+        <span class="kpi positive">FCF Machine: $96.6B FY2026</span>
+        <span class="kpi warn">Valuation: Embeds High Growth Assumptions</span>
+        <span class="kpi warn">Muted Post-Earnings: Bar Set Very High</span>
+        <span class="kpi teal">Rubin Platform: Next Architectural Catalyst</span>
+      </div>
+    </div>
+
+  </div><!-- end pillars-grid -->
+
+  <!-- SCORECARD -->
+  <div class="section-title">◈ Scorecard Summary</div>
+  <div class="scorecard">
+    <table class="score-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Category</th><th>Score</th><th>Bar</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="score-num">01</span></td>
+          <td>Business Model &amp; Competitive Moat</td>
+          <td><span class="score-actual score-10">10 / 10</span></td>
+          <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:0%" data-width="100%"></div></div></div></td>
+        </tr>
+        <tr>
+          <td><span class="score-num">02</span></td>
+          <td>Financial Health &amp; Balance Sheet</td>
+          <td><span class="score-actual score-9">9 / 10</span></td>
+          <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:0%" data-width="90%"></div></div></div></td>
+        </tr>
+        <tr>
+          <td><span class="score-num">03</span></td>
+          <td>Revenue Growth &amp; Earnings Quality</td>
+          <td><span class="score-actual score-10">10 / 10</span></td>
+          <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:0%" data-width="100%"></div></div></div></td>
+        </tr>
+        <tr>
+          <td><span class="score-num">04</span></td>
+          <td>Valuation Context</td>
+          <td><span class="score-actual score-6">6 / 10</span></td>
+          <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:0%" data-width="60%"></div></div></div></td>
+        </tr>
+        <tr>
+          <td><span class="score-num">05</span></td>
+          <td>Management &amp; Capital Allocation</td>
+          <td><span class="score-actual score-10">10 / 10</span></td>
+          <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:0%" data-width="100%"></div></div></div></td>
+        </tr>
+        <tr>
+          <td><span class="score-num">06</span></td>
+          <td>Industry Dynamics &amp; Market Opportunity</td>
+          <td><span class="score-actual score-10">10 / 10</span></td>
+          <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:0%" data-width="100%"></div></div></div></td>
+        </tr>
+        <tr>
+          <td><span class="score-num">07</span></td>
+          <td>Risk Assessment (higher = lower risk)</td>
+          <td><span class="score-actual score-6">6 / 10</span></td>
+          <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:0%" data-width="60%"></div></div></div></td>
+        </tr>
+        <tr>
+          <td><span class="score-num">08</span></td>
+          <td>Dividend &amp; Shareholder Return Policy</td>
+          <td><span class="score-actual score-7">7 / 10</span></td>
+          <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:0%" data-width="70%"></div></div></div></td>
+        </tr>
+        <tr>
+          <td><span class="score-num">09</span></td>
+          <td>Technical Analysis &amp; Price Action</td>
+          <td><span class="score-actual score-7">7 / 10</span></td>
+          <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:0%" data-width="70%"></div></div></div></td>
+        </tr>
+        <tr>
+          <td><span class="score-num">10</span></td>
+          <td>Research Synthesis &amp; Considerations</td>
+          <td><span class="score-actual score-8">8 / 10</span></td>
+          <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:0%" data-width="80%"></div></div></div></td>
+        </tr>
+        <tr class="composite-row">
+          <td colspan="2" style="font-size:13px;letter-spacing:3px;color:var(--text-muted);font-family:'Share Tech Mono',monospace;">COMPOSITE SCORE</td>
+          <td><span class="score-actual composite-score">83 / 100</span></td>
+          <td><span style="font-family:'Share Tech Mono',monospace;font-size:11px;color:#39ff14;letter-spacing:2px;">◈ EXCEPTIONAL</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TIERS -->
+  <div class="section-title">◈ Score Interpretation</div>
+  <div class="tiers">
+    <div class="tier-card tier-1 active-tier"><span class="tier-score">80–100</span><span class="tier-label">⬆ Exceptional</span><span class="tier-desc">High-conviction research profile across all dimensions.</span></div>
+    <div class="tier-card tier-2"><span class="tier-score">65–79</span><span class="tier-label">✦ Solid</span><span class="tier-desc">Quality profile worth monitoring at the right conditions.</span></div>
+    <div class="tier-card tier-3"><span class="tier-score">50–64</span><span class="tier-label">◆ Mixed</span><span class="tier-desc">Proceed selectively. Key questions remain unanswered.</span></div>
+    <div class="tier-card tier-4"><span class="tier-score">35–49</span><span class="tier-label">▼ Below Avg</span><span class="tier-desc">Notable concerns. Significant diligence required.</span></div>
+    <div class="tier-card tier-5"><span class="tier-score">0–34</span><span class="tier-label">✖ Avoid</span><span class="tier-desc">Fundamental or financial red flags identified.</span></div>
+  </div>
+
+  <!-- BULL vs BEAR -->
+  <div class="section-title">◈ Bull vs. Bear Considerations</div>
+  <div class="thesis-grid">
+    <div class="thesis-card bull">
+      <div class="thesis-title bull-title">🐂 Bull Considerations</div>
+      <div class="thesis-point"><div class="dot bull-dot"></div><span><strong>The inference compute supercycle has barely begun.</strong> Training compute is what built NVIDIA's current revenue base. Inference — running AI models at scale for billions of daily users, autonomous agents, and industrial applications — could be 10–100x larger than training over a 5-year horizon. NVIDIA's Grace Blackwell and Vera Rubin are explicitly designed to dominate inference economics, and Jensen Huang's claim of an "order-of-magnitude lower cost per token" is the kind of performance discontinuity that entrenches platform leadership for years.</span></div>
+      <div class="thesis-point"><div class="dot bull-dot"></div><span><strong>The agentic AI transition is a step-function demand multiplier.</strong> As enterprises deploy AI agents that autonomously code, research, manage workflows, and interact with customers, the inference compute requirement compounds non-linearly. Each agent requires its own compute allocation; multi-agent systems multiply this further. NVIDIA's own data showing enterprise agentic AI adoption "skyrocketing" in Q4 FY2026 may prove to be the early data point of the next phase of demand acceleration, not a continuation of the existing one.</span></div>
+      <div class="thesis-point"><div class="dot bull-dot"></div><span><strong>NVIDIA's earnings are growing faster than its stock price.</strong> At approximately $196 with forward EPS of ~$7.76 (pre-SBC reclassification), the stock has decelerated from its 2024 peak multiples to a forward P/E of ~25x — below many software companies that grow at a fraction of NVIDIA's rate. With $58.5B in buyback authorization absorbing shares and FCF approaching $100B annually, the earnings per share trajectory compounds even without multiple expansion. The path to $300–400 per share does not require the market to become more optimistic — it may simply require continued execution.</span></div>
+    </div>
+    <div class="thesis-card bear">
+      <div class="thesis-title bear-title">🐻 Bear Considerations</div>
+      <div class="thesis-point"><div class="dot bear-dot"></div><span><strong>Hyperscaler custom silicon will erode inference share faster than consensus expects.</strong> Google's TPU v5, Amazon's Trainium 2, Meta's MTIA, and Microsoft's Maia are all being deployed at scale for specific inference workloads where cost efficiency matters more than peak performance. If these chips capture even 20–30% of inference compute that would otherwise have gone to NVIDIA by 2028, the revenue impact is material — and NVIDIA's own largest customers (who collectively represent ~40–50% of Data Center revenue, est.) have both the motive and the resources to accelerate this displacement.</span></div>
+      <div class="thesis-point"><div class="dot bear-dot"></div><span><strong>AI ROI scrutiny creates a binary capex risk for 2026–2027.</strong> Hyperscalers have guided massive capex increases through 2026, but analyst notes from Goldman Sachs and others have flagged that investor focus is shifting to "whether AI investments are generating measurable returns." If enterprise AI ROI data disappoints — or if a major hyperscaler cuts capex guidance — NVIDIA's revenue trajectory could decelerate more abruptly than its $4.7 trillion market cap suggests the market is pricing. The -0.53% average next-day move over the last five earnings cycles despite record results illustrates how much perfection is already embedded in the price.</span></div>
+      <div class="thesis-point"><div class="dot bear-dot"></div><span><strong>The China restriction creates permanent optionality destruction.</strong> Zero Data Center compute revenue from China in Q1 FY2027 guidance is a clean, quantifiable headwind. More concerning is the trajectory: restrictions that began with H100 chips have expanded to H20, and any further escalation that restricts lower-tier chips or networking products could eliminate an entire market that was worth billions in annual revenue. This risk is asymmetric and politically driven — it cannot be priced or hedged by management, and its direction of travel has been consistently toward greater restriction, not liberalization.</span></div>
+    </div>
+  </div>
+
+  <!-- PRICE SCENARIOS -->
+  <div class="section-title">◈ Illustrative Price Scenarios (12–24 Month)</div>
+  <p style="font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(255,107,0,0.6);letter-spacing:2px;margin-bottom:16px;">⚠ ILLUSTRATIVE ONLY — NOT PREDICTIONS OR PRICE TARGETS. FOR EDUCATIONAL PURPOSES.</p>
+  <div class="targets-row">
+    <div class="target-card target-bear">
+      <div class="target-label">🐻 Bear Scenario</div>
+      <div class="target-sublabel">Illustrative only. Not a forecast.</div>
+      <div class="target-price">$130</div>
+      <div class="target-updown">-34% from ~$196</div>
+    </div>
+    <div class="target-card target-base">
+      <div class="target-label">◆ Base Scenario</div>
+      <div class="target-sublabel">Illustrative only. Not a forecast.</div>
+      <div class="target-price">$260</div>
+      <div class="target-updown">+33% from ~$196</div>
+    </div>
+    <div class="target-card target-bull">
+      <div class="target-label">🐂 Bull Scenario</div>
+      <div class="target-sublabel">Illustrative only. Not a forecast.</div>
+      <div class="target-price">$380</div>
+      <div class="target-updown">+94% from ~$196</div>
+    </div>
+  </div>
+
+  <!-- RESEARCH STANCE -->
+  <div class="section-title">◈ Research Stance</div>
+  <div class="rec-section">
+    <div class="rec-warning">⚠ THIS STANCE IS AN ILLUSTRATIVE RESEARCH SUMMARY — NOT FINANCIAL ADVICE — ALWAYS CONSULT A LICENSED ADVISOR</div>
+    <div class="rec-grid">
+      <div class="rec-badge strong-pos active-rec">Strong Positive<span class="rec-sublabel">Highest conviction</span></div>
+      <div class="rec-badge positive">Positive<span class="rec-sublabel">Favorable outlook</span></div>
+      <div class="rec-badge caut-pos">Cautiously Positive<span class="rec-sublabel">With conditions</span></div>
+      <div class="rec-badge neutral">Neutral<span class="rec-sublabel">Balanced view</span></div>
+      <div class="rec-badge cautious">Cautious<span class="rec-sublabel">Concerns noted</span></div>
+      <div class="rec-badge negative">Negative<span class="rec-sublabel">Significant risks</span></div>
+    </div>
+    <div class="verdict-text">
+      <p>NVIDIA earns a <strong style="color:#39ff14;">STRONG POSITIVE</strong> overall research stance based on the combination of an unmatched competitive moat, the most extraordinary financial metrics in semiconductor history, visionary founder-led management, and participation in what may be the largest technology market opportunity ever created. The composite score of 83/100 reflects a business that scores near-perfect on every qualitative and fundamental dimension, with the only material deductions coming from valuation (which embeds significant growth assumptions) and risk (China restrictions and custom ASIC competition are real, not theoretical). The 38-analyst consensus target of $256.50 implies 31% upside from current levels — representing the average view of professional analysts who collectively cover the stock more deeply than any AI-generated summary can replicate.</p>
+      <br>
+      <p>For investors researching NVIDIA, the key question to investigate further is not the quality of the business but the durability of the demand cycle. The most important data points to monitor over the next 12 months: (1) Hyperscaler capex guidance updates — any reduction in Microsoft, Google, Amazon, or Meta data center spending should be treated as a leading indicator; (2) Custom ASIC deployment rates — how quickly are Google TPU v5 and Amazon Trainium 2 being deployed at inference scale?; (3) Vera Rubin ramp timeline — any delay in the next architecture cycle extends the competitive window for AMD and custom silicon; (4) China policy developments — any escalation or relaxation in export restrictions creates binary revenue scenarios. The Q1 FY2027 earnings release (~May 2026) will be the next major data point, with $78 billion ±2% as the key revenue test.</p>
+      <br>
+      <p>What would elevate this assessment further: evidence that agentic AI inference demand is accelerating above current trajectory, Vera Rubin early customer reception confirming 10x token cost reduction claims, and any positive development on China export restrictions. What would reduce this assessment: two consecutive quarters of Data Center revenue growth below 50% YoY, meaningful evidence of hyperscaler capex moderation, or faster-than-expected custom ASIC share gains in production inference workloads. NVIDIA is not a company to research lightly or dismiss easily — it is the infrastructure layer of the intelligence transformation, and the research picture reflects that reality. All conclusions here are educational observations only; investors should conduct their own thorough due diligence and consult qualified financial advisors before making any investment decisions.</p>
+      <div class="horizon-badge">◈ SUGGESTED RESEARCH HORIZON: 2–4 YEARS (MEDIUM TO LONG-TERM) ◈</div>
+    </div>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    ⚠ THIS REPORT IS FOR INFORMATIONAL AND EDUCATIONAL PURPOSES ONLY<br>
+    IT DOES NOT CONSTITUTE FINANCIAL ADVICE — ALWAYS DO YOUR OWN DUE DILIGENCE<br>
+    CONSULT A LICENSED FINANCIAL ADVISOR BEFORE MAKING INVESTMENT DECISIONS<br><br>
+    DATA SOURCED FROM PUBLIC FILINGS, Q4 FY2026 EARNINGS RELEASE (FEB 25, 2026), ANALYST REPORTS &amp; MARKET DATA<br>
+    FIGURES MARKED (est.) OR (approx.) ARE ESTIMATES AND MAY NOT REFLECT ACTUAL REPORTED VALUES<br>
+    © 10-PILLAR STOCK RESEARCH FRAMEWORK — FOR EDUCATIONAL USE ONLY
+  </div>
+
+</div><!-- end wrapper -->
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.score-bar-fill').forEach(bar => {
+          const target = bar.getAttribute('data-width');
+          setTimeout(() => { bar.style.width = target; }, 100);
+        });
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.scorecard').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
